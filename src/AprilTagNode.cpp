@@ -94,6 +94,7 @@ private:
     std::unordered_map<int64_t, TagBundleVec> tag_id_to_bundles;
     std::unordered_map<int, std::string> tag_frames;
     std::unordered_map<int, double> tag_sizes;
+    const rmw_qos_profile_t qos_profile;
 
     std::function<void(apriltag_family_t*)> tf_destructor;
 
@@ -116,6 +117,7 @@ AprilTagNode::AprilTagNode(const rclcpp::NodeOptions& options)
     // parameter
     cb_parameter(add_on_set_parameters_callback(std::bind(&AprilTagNode::onParameter, this, std::placeholders::_1))),
     td(apriltag_detector_create()),
+    qos_profile(qos_profiles.at(declare_parameter("qos_profile", "default", descr("qos profile to use. 'default', 'sensor_data' or 'system_default'", true)))),
     // topics
     sub_cam{
 #ifdef image_transport_NODE_INTERFACE
@@ -127,11 +129,9 @@ AprilTagNode::AprilTagNode(const rclcpp::NodeOptions& options)
         std::bind(&AprilTagNode::onCamera, this, std::placeholders::_1, std::placeholders::_2),
         declare_parameter("image_transport", "raw", descr({}, true)),
 #ifdef image_transport_QoS
-        rclcpp::QoS{rclcpp::QoSInitialization::from_rmw(
-#endif
-            qos_profiles.at(declare_parameter("qos_profile", "default", descr("qos profile to use. 'default', 'sensor_data' or 'system_default'", true)))
-#ifdef image_transport_QoS
-                )}
+        rclcpp::QoS{rclcpp::QoSInitialization::from_rmw(qos_profile), qos_profile}
+#else
+        qos_profile
 #endif
     },
     pub_detections(create_publisher<apriltag_msgs::msg::AprilTagDetectionArray>("detections", rclcpp::QoS(1))),
