@@ -2,7 +2,12 @@
 #include <Eigen/Geometry>
 #include <apriltag/apriltag_pose.h>
 #include <apriltag/common/homography.h>
+#include <opencv2/core/version.hpp>
+#if CV_VERSION_MAJOR >= 5
+#include <opencv2/geometry/3d.hpp>
+#else
 #include <opencv2/calib3d.hpp>
+#endif
 #include <tf2/convert.hpp>
 
 

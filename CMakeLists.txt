@@ -45,7 +45,14 @@ find_package(image_transport REQUIRED)
 find_package(cv_bridge REQUIRED)
 find_package(Eigen3 REQUIRED NO_MODULE)
 find_package(Threads REQUIRED)
-find_package(OpenCV REQUIRED COMPONENTS core calib3d)
+find_package(OpenCV REQUIRED COMPONENTS core)
+if(OpenCV_VERSION_MAJOR GREATER_EQUAL 5)
+  # OpenCV 5 split calib3d: solvePnP is in geometry
+  set(OPENCV_PNP_MODULE geometry)
+else()
+  set(OPENCV_PNP_MODULE calib3d)
+endif()
+find_package(OpenCV REQUIRED COMPONENTS core ${OPENCV_PNP_MODULE})
 find_package(apriltag 3.2 REQUIRED)
 
 if(cv_bridge_VERSION VERSION_GREATER_EQUAL 3.3.0)
@@ -102,7 +109,7 @@ target_link_libraries(pose_estimation
   PUBLIC
     apriltag::apriltag
     Eigen3::Eigen
-    opencv_calib3d
+    opencv_${OPENCV_PNP_MODULE}
     conversion
     ${geometry_msgs_TARGETS}
     tf2::tf2
